@@ -1,0 +1,50 @@
+Recruitment Evaluation License (REL-1.0)
+
+Copyright (c) 2026 Chris Kępiński. All rights reserved.
+
+This is a custom, restrictive license. It is not an open-source license.
+
+1. Materials and purpose
+
+“Materials” means the original code, documentation, examples, and other content in this repository to the extent the Licensor owns or controls the relevant rights. Third-party components remain subject to their own notices and licenses.
+
+“Recruitment Purpose” means assessing Chris Kępiński for one specific employment, contracting, consulting, or other professional engagement opportunity in which the recipient is considering him as a candidate.
+
+2. Limited permission
+
+For the Recruitment Purpose only, the Licensor grants the recipient a non-exclusive, worldwide, royalty-free, non-transferable, non-sublicensable permission to:
+
+a. view, download, or clone the Materials;
+b. make and keep internal copies needed for the assessment;
+c. run and test the examples in a private, non-production environment; and
+d. share unmodified copies or reasonable excerpts privately with the employer, recruiter, or reviewers directly involved in that same candidate assessment, provided they are informed of and comply with this license.
+
+Temporary modifications in a private copy are permitted only when strictly necessary to conduct that same candidate assessment. They must not be used or distributed for any other purpose.
+
+3. Restrictions
+
+The recipient may not use the Materials:
+
+a. for production, business operations, or a product or service;
+b. in another project, or to recruit, assess, or train any person other than the Licensor;
+c. for public redistribution, publication of copies, or a public mirror, except for platform actions governed by GitHub's own Terms of Service;
+d. to train, fine-tune, or build a general dataset for an AI or machine-learning system; or
+e. after the specific Recruitment Purpose has ended.
+
+No permission is granted to incorporate the Materials or any modifications into another codebase or deliverable.
+
+4. Duration and termination
+
+This permission ends when the specific recruitment or engagement evaluation ends, or immediately if the recipient breaches this license. After it ends, the recipient must stop using the Materials and delete local copies, except for a copy that must be retained by law; any retained copy may not be used.
+
+5. Rights and warranty
+
+All rights not expressly granted are reserved. This license does not transfer copyright or grant rights to names, marks, or third-party materials.
+
+The Materials are provided “as is,” without warranties, to the maximum extent permitted by applicable law. The Licensor does not promise support or fitness for a particular purpose.
+
+6. GitHub platform terms
+
+GitHub's Terms of Service separately govern access to and use of GitHub features, including viewing and forking public repositories. This license does not change those platform terms. Any permission granted by the Licensor remains limited to the Recruitment Purpose.
+
+For any use outside this license, obtain separate written permission from the Licensor.
