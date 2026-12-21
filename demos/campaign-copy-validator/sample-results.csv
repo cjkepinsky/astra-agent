@@ -1,0 +1,7 @@
+Próbka;Pole;Oryginał;Kopia;Oczekiwane;Kontrola
+A;Nagłówek;Serwis w Warszawie;Serwis w Krakowie;Serwis w Krakowie;OK
+A;Słowo kluczowe;[serwis Warszawa];[serwis Kraków];[serwis Kraków];OK
+A;Opis;Dojazd do Warszawy;Dojazd do Kraków;Dojazd do Krakowa;Sprawdź odmianę lub inne zmiany
+B;Link;https://example.org/warszawa-centrum;https://example.org/krakow-centrum;https://example.org/krakow-centrum;OK
+B;Nagłówek;Biuro w Warszawie;Biuro w Warszawie;Biuro w Krakowie;Pozostała stara nazwa
+B;Opis;Kontakt w 24 h;Kontakt w 24 h;Kontakt w 24 h;OK

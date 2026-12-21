@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="pl">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Monitoring biletów • symulacja offline</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#142b34;background:#f2f5f4;font:16px/1.45 'Segoe UI',sans-serif;font-variant-numeric:tabular-nums}
+main{max-width:1060px;margin:auto;padding:30px 26px}header,.row,.buttons,.end{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+header{margin-bottom:20px}.brand{display:flex;gap:12px;align-items:center}.icon{width:42px;height:42px;display:grid;place-items:center;background:#13343c;color:#93f1ca;border-radius:12px}
+h1,h2,p{margin:0}h1{font-size:clamp(22px,3vw,30px);letter-spacing:-.8px}h2{font-size:19px;letter-spacing:-.3px}.label,th{font-size:12px;font-weight:650;letter-spacing:1.15px;text-transform:uppercase}
+.label{color:#46616a}.tag{background:#e2ebe9;border-radius:6px;padding:7px 12px}.hero{background:#10343d;color:white;border-radius:18px;padding:24px 30px}
+.hero .label{color:#a1cbc9}.hero h2{font-size:24px;margin-top:3px}.readout{display:flex;align-items:center;gap:12px;line-height:1.15}.readout strong{font-size:54px;color:#99f5c7}.readout span{font-size:15px}
+.chart{position:relative;margin:15px 0 0}.chart svg{display:block;width:100%;height:100px}.times{display:flex;justify-content:space-between;color:#c2d8d9;font-size:13px}
+.buttons{justify-content:flex-start;margin:18px 0}.buttons span{margin-left:auto;font-size:14px;color:#50666b}button{font:600 14px 'Segoe UI',sans-serif;color:#13343c;border:1px solid #c5d5d3;border-radius:9px;padding:10px 16px;cursor:pointer;background:white}
+button:first-child{color:white;background:#066c59;border-color:#066c59}button:hover{filter:brightness(.93)}button:focus-visible{outline:3px solid #dc8d14;outline-offset:3px}
+.grid{display:grid;grid-template-columns:1.45fr 1fr;gap:18px}article{background:white;border:1px solid #dfe7e5;padding:21px 24px;border-radius:15px}
+table{width:100%;border-collapse:collapse;font-size:14px;margin-top:10px;text-align:left}th,td{padding:9px 3px;border-bottom:1px solid #e5eceb}th{color:#537078;font-size:11px}tr:last-child td{border:0}td:nth-child(2){font-weight:700}
+.ok{color:#066954;font-weight:650}.note{font-size:14px;border-left:3px solid #139476;padding:12px 14px;background:#eff9f5;margin-top:13px;border-radius:0 10px 10px 0}.note p{margin-top:5px;color:#36595b}.count{background:#ccf3e5;padding:2px 10px;border-radius:8px;color:#066954}
+.muted,footer{font-size:13px;color:#4b646c}footer{margin-top:18px}.muted{margin-top:14px}.clock{font-weight:600;color:#095746}.empty{padding:24px 0;color:#547474}
+@media(max-width:760px){main{padding:16px}.grid{grid-template-columns:1fr}.hero,article{padding:17px}.buttons{gap:7px}.buttons span{margin-left:0}button{padding:10px}.hero h2{font-size:19px}.readout strong{font-size:38px}table{font-size:13px}th{letter-spacing:.3px}.label{font-size:11px}.times{font-size:11px}.chart svg{height:74px}}
+@media print{body{print-color-adjust:exact;-webkit-print-color-adjust:exact}.buttons{display:none}.grid{margin-top:16px}}
+</style>
+<main>
+<header><div class="brand"><div class="icon"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M2 5h20v5a2 2 0 0 0 0 4v5H2v-5a2 2 0 0 0 0-4zM15 5v14" stroke-dasharray="48 0 2 2"/></svg></div><h1>Monitoring biletów</h1></div><span class="label tag">Symulacja offline</span></header>
+<section class="hero">
+<div class="row"><div><div class="label">Muzeum Nad Rzeką · wejście indywidualne</div><h2>18 grudnia 2026 · godz. 11:30</h2></div>
+<div class="readout"><strong id="seats"></strong><span id="unit"></span></div></div>
+<div class="chart" role="img" aria-label="Historia wolnych miejsc">
+<svg viewBox="0 0 1000 100" preserveAspectRatio="none" aria-hidden="true"><path d="M24 13H976M24 50H976M24 87H976" stroke="#39616b" stroke-dasharray="4 6"/>
+<path id="fill" fill="#64d8af" opacity=".12"/><path id="line" stroke="#87ebc4" fill="none" stroke-width="3" vector-effect="non-scaling-stroke"/><g id="dots"></g></svg>
+<div class="times"></div></div></section>
+<div class="buttons"><button id="play">▶　Odtwórz od początku</button><button id="step">Krok po kroku</button><button id="end">Pokaż wynik</button><span id="progress" aria-live="polite"></span></div>
+<div class="grid">
+<article><h2>Historia odczytów</h2><table><thead><tr><th>Odczyt</th><th>Miejsca</th><th>Wynik</th></tr></thead><tbody></tbody></table></article>
+<article><div class="row"><h2>Podgląd alertów</h2><b class="count"></b></div><div id="alerts"></div><p class="muted">Alert pojawia się, gdy liczba wolnych miejsc wzrasta. Powtórzony odczyt nie generuje wiadomości.</p></article>
+</div>
+<footer>Fikcyjne dane i przyspieszony czas. Demo działa bez połączenia z portalem, wysyłania wiadomości i rezerwowania biletów.</footer>
+</main>
+<script>
+const $=s=>document.querySelector(s), series=[0,2,2,0,1], times=series.map((_,i)=>'08:0'+i);
+let n=series.length,timer=null;
+$('.times').innerHTML=times.map(t=>'<span>'+t+'</span>').join('');
+function draw(){
+ const a=series.slice(0,n),v=a[n-1], pts=a.map((x,i)=>[24+i*238,87-x*37]);
+ $('#seats').textContent=v; $('#unit').textContent=v===1?'wolne miejsce':v===0?'wolnych miejsc':'wolne miejsca';
+ $('.chart').setAttribute('aria-label','Wolne miejsca: '+a.join(', '));
+ const path='M'+pts.join(' L');
+ $('#line').setAttribute('d',path);$('#fill').setAttribute('d',path+' V87 H24 Z');
+ $('#dots').innerHTML=pts.map(([x,y])=>'<circle cx="'+x+'" cy="'+y+'" r="6" fill="#a5fbd4" stroke="#10343d" stroke-width="2"/>').join('');
+ let notes=[],rows=[];
+ a.forEach((v,i)=>{
+  const up=i>0&&v>a[i-1];
+  if(up)notes.push('<div class="note"><div class="row"><b>'+ (v===1?'1 wolne miejsce':v+' wolne miejsca')+'</b><span class="clock">'+times[i]+'</span></div><p>Muzeum Nad Rzeką · 18.12.2026, 11:30</p></div>');
+  const status=up?'Alert '+notes.length+' · dostępne':i===0?'Brak miejsc':v===a[i-1]?'Bez zmian':v===0?'Brak miejsc':'Spadek';
+  rows.push('<tr><td>'+times[i]+'</td><td>'+v+'</td><td class="'+(up?'ok':'')+'">'+status+'</td></tr>');
+ });
+ $('tbody').innerHTML=rows.join('');$('.count').textContent=notes.length;
+ $('#alerts').innerHTML=notes.join('')||'<p class="empty">Brak nowych miejsc</p>';
+ $('#progress').textContent='Odczyt '+n+' z '+series.length+(n===series.length?' · koniec symulacji':'');
+ $('#play').textContent=timer?'Ⅱ　Pauza':n===series.length?'▶　Odtwórz od początku':'▶　Wznów';
+ $('#step').textContent=n===series.length?'Krok po kroku':'Następny odczyt';
+}
+function stop(){clearInterval(timer);timer=null}
+$('#play').onclick=()=>{if(timer)stop();else{if(n===series.length)n=1;timer=setInterval(()=>{n++;if(n===series.length)stop();draw()},1250)}draw()};
+$('#step').onclick=()=>{stop();n=n%series.length+1;draw()};
+$('#end').onclick=()=>{stop();n=series.length;draw()};
+draw();
+</script></html>

@@ -1,0 +1,84 @@
+"""Dwa przykłady odbioru na syntetycznych danych. Bez zapisu do zewnętrznych systemów."""
+from datetime import date
+from decimal import Decimal as D
+from html import escape
+from pathlib import Path
+from xml.etree import ElementTree as ET
+
+root = Path(__file__).resolve().parent
+base = '<items><p id="A11" price="119.99"/><p id="B08" price="75"/><p id="C20" price="60"/><p id="D15" price="125"/></items>'
+promo = """<items>
+<p id="A11" price="99.99" start="2026-12-15" end="2026-12-23"/>
+<p id="B08" price="55" start="2026-12-20" end="2026-12-31"/>
+<p id="C20" price="49" start="2026-12-01" end="2026-12-14"/>
+<p id="D15" price="129" start="2026-12-12" end="2026-12-19"/>
+<p id="X07" price="20" start="2026-12-15" end="2026-12-24"/>
+</items>"""
+
+def prices():
+    day = date(2026,12,16)
+    regular = {p.get('id'):D(p.get('price')) for p in ET.fromstring(base)}
+    for p in ET.fromstring(promo):
+        key = p.get("id")
+        price = regular.get(key)
+        deal = D(p.get("price"))
+        start, end = [date.fromisoformat(p.get(k)) for k in ("start","end")]
+        if price is None: decision = "Brak ceny bazowej"
+        elif start>end or not 0<deal<price: decision = "Sprawdź dane"
+        elif start>day: decision = "Zaplanowana"
+        elif end<day: decision = "Wygasła"
+        else: decision = "Aktywna"
+        fmt = lambda x: f"{x:.2f}".replace(".",",") if x is not None else "—"
+        yield key,fmt(price),fmt(deal),f"{start:%d.%m} – {end:%d.%m}",decision
+
+def imports():
+    existing = {"P120"}
+    seen = set()
+    number = 42
+    for i,code in enumerate(["P101","P120","P101"," ","P105"], 2):
+        code = code.strip()
+        sku = "—"
+        if not code: status = "Brak kodu"
+        elif code in existing: status = "Już w katalogu"
+        elif code in seen: status = "Powtórka w arkuszu"
+        else:
+            status = "Do zatwierdzenia"
+            sku = f"SK-{number:04d}"
+            number += 1
+            seen.add(code)
+        yield i,code or "—",status,sku, "Oczekuje" if sku!="—" else "Pominięto"
+
+def render(job,title,subtitle,columns,rows,example,foot):
+    head = "".join(f"<th>{escape(c)}</th>" for c in columns)
+    body = "".join("<tr>"+"".join(f"<td>{escape(str(v))}</td>" for v in row)+"</tr>" for row in rows)
+    html = """<!doctype html><html lang="pl"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'">
+<style>
+*{box-sizing:border-box}body{margin:0;color:#16343d;background:#f2f5f4;font:16px/1.45 'Segoe UI',sans-serif;font-variant-numeric:tabular-nums}
+main{max-width:1080px;padding:32px;margin:auto}header{background:#10343d;color:white;padding:28px 32px;border-radius:16px}b,th{font-size:13px;text-transform:uppercase;letter-spacing:1px}b{color:#99f5c7}
+h1{font-size:29px;letter-spacing:-.6px;margin:12px 0 6px}section{overflow:auto;background:white;border-radius:16px;margin:20px 0;border:1px solid #dfe7e5;padding:12px 20px}
+table{width:100%;border-collapse:collapse;text-align:left;white-space:nowrap}td,th{padding:14px 12px;border-bottom:1px solid #e5eceb}th,footer{color:#526a70}tr:last-child td{border:0}td:first-child{font-weight:bold}
+p{border-left:4px solid #088069;background:#ddf4ea;padding:15px 20px;border-radius:0 10px 10px 0}footer{font-size:14px}
+@media(max-width:640px){main{padding:12px}header{padding:18px}h1{font-size:24px}section{padding:4px}}
+</style>"""
+    html += f"""<title>{title}</title><main><header><b>Próbka raportu · dane fikcyjne</b>
+<h1>{title}</h1>{subtitle}</header><section><table><thead><tr>{head}</tr></thead>
+<tbody>{body}</tbody></table></section><p>{example}</p><footer>{foot}</footer></main></html>"""
+    (root / f"{job}.html").write_text(html, encoding="utf-8")
+
+if __name__=="__main__":
+    a,b=list(prices()),list(imports())
+    assert [r[-1] for r in a]==["Aktywna","Zaplanowana","Wygasła","Sprawdź dane","Brak ceny bazowej"]
+    assert a[0][1:3]==("119,99","99,99") and a[4][1]=="—"
+    assert [r[3] for r in b]==["SK-0042","—","—","—","SK-0043"]
+    assert [r[2] for r in b[1:4]]==["Już w katalogu","Powtórka w arkuszu","Brak kodu"]
+    render("price-comparison-report","Ceny z hurtowni przed aktualizacją sklepu","Stan na 16.12.2026 · dwa pliki XML · kwoty w PLN",
+           ["Produkt","Cena bazowa","Cena promocyjna","Okres","Wynik"],a,
+           "A11 ma kosztować dokładnie 99,99 zł. D15 i X07 wymagają sprawdzenia przed zmianą cen.",
+           "Daty graniczne włącznie. Porównanie lokalne bez połączenia z Shoper i Apilo. Raport nie modyfikuje sklepu.")
+    render("catalog-import-review","Kontrola arkusza przed importem do Base","5 wierszy · 2 propozycje SKU · 3 wiersze pominięte",
+           ["Wiersz","Kod źródłowy","Wynik","Propozycja SKU","GS1"],b,
+           "Tylko dwa nowe produkty otrzymują propozycję SKU. Powtórzenie P101 w wierszu 4 nie zużywa numeru.",
+           "Porównanie z fikcyjnym eksportem katalogu po kodzie źródłowym. Bez połączenia z Base i GS1, rezerwacji SKU ani nadawania EAN.")
+    print("Generated two reports from synthetic data.")

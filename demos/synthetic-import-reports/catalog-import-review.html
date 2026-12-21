@@ -1,0 +1,13 @@
+<!doctype html><html lang="pl"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'">
+<style>
+*{box-sizing:border-box}body{margin:0;color:#16343d;background:#f2f5f4;font:16px/1.45 'Segoe UI',sans-serif;font-variant-numeric:tabular-nums}
+main{max-width:1080px;padding:32px;margin:auto}header{background:#10343d;color:white;padding:28px 32px;border-radius:16px}b,th{font-size:13px;text-transform:uppercase;letter-spacing:1px}b{color:#99f5c7}
+h1{font-size:29px;letter-spacing:-.6px;margin:12px 0 6px}section{overflow:auto;background:white;border-radius:16px;margin:20px 0;border:1px solid #dfe7e5;padding:12px 20px}
+table{width:100%;border-collapse:collapse;text-align:left;white-space:nowrap}td,th{padding:14px 12px;border-bottom:1px solid #e5eceb}th,footer{color:#526a70}tr:last-child td{border:0}td:first-child{font-weight:bold}
+p{border-left:4px solid #088069;background:#ddf4ea;padding:15px 20px;border-radius:0 10px 10px 0}footer{font-size:14px}
+@media(max-width:640px){main{padding:12px}header{padding:18px}h1{font-size:24px}section{padding:4px}}
+</style><title>Kontrola arkusza przed importem do Base</title><main><header><b>Próbka raportu · dane fikcyjne</b>
+<h1>Kontrola arkusza przed importem do Base</h1>5 wierszy · 2 propozycje SKU · 3 wiersze pominięte</header><section><table><thead><tr><th>Wiersz</th><th>Kod źródłowy</th><th>Wynik</th><th>Propozycja SKU</th><th>GS1</th></tr></thead>
+<tbody><tr><td>2</td><td>P101</td><td>Do zatwierdzenia</td><td>SK-0042</td><td>Oczekuje</td></tr><tr><td>3</td><td>P120</td><td>Już w katalogu</td><td>—</td><td>Pominięto</td></tr><tr><td>4</td><td>P101</td><td>Powtórka w arkuszu</td><td>—</td><td>Pominięto</td></tr><tr><td>5</td><td>—</td><td>Brak kodu</td><td>—</td><td>Pominięto</td></tr><tr><td>6</td><td>P105</td><td>Do zatwierdzenia</td><td>SK-0043</td><td>Oczekuje</td></tr></tbody></table></section><p>Tylko dwa nowe produkty otrzymują propozycję SKU. Powtórzenie P101 w wierszu 4 nie zużywa numeru.</p><footer>Porównanie z fikcyjnym eksportem katalogu po kodzie źródłowym. Bez połączenia z Base i GS1, rezerwacji SKU ani nadawania EAN.</footer></main></html>
